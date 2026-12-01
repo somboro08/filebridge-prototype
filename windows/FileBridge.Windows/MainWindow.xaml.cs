@@ -90,7 +90,7 @@ public sealed partial class MainWindow : Window
 
     private async Task UploadAsync(HttpListenerContext c)
     {
-        if (c.ContentLength64 < 0 || c.ContentLength64 > MaxFileBytes) { c.Response.StatusCode = 413; c.Response.Close(); return; }
+        if (c.Request.ContentLength64 < 0 || c.Request.ContentLength64 > MaxFileBytes) { c.Response.StatusCode = 413; c.Response.Close(); return; }
         var name = Path.GetFileName(c.Request.Headers["X-File-Name"] ?? "file.bin");
         if (string.IsNullOrWhiteSpace(name)) name = "file.bin";
         var finalPath = Path.Combine(_transferFolder, $"{DateTime.UtcNow:yyyyMMddHHmmss}_{name}"); var partPath = finalPath + ".part";
