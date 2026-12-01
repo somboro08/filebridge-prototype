@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Sorties de publication
+dist/
+
+# Android
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/.idea/
+android/.kotlin/
+*.iml
+
+# Secrets de signature (ne jamais committer)
+*.jks
+*.keystore
+android/keystore.properties
+
+# Systeme
+.DS_Store
+Thumbs.db

@@ -1,0 +1,51 @@
+<Window
+    x:Class="FileBridge.Windows.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="FileBridge">
+  <Grid Background="#0F1115" Padding="36" RowSpacing="24">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <StackPanel Spacing="5">
+      <TextBlock Text="FileBridge" FontSize="34" FontWeight="SemiBold" Foreground="White" />
+      <TextBlock Text="Transférez vos fichiers, simplement et en privé." Foreground="#AAB3C2" FontSize="15" />
+    </StackPanel>
+    <Border Grid.Row="1" Background="#191E27" CornerRadius="16" Padding="22">
+      <Grid ColumnSpacing="20">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Spacing="8">
+          <TextBlock Text="Session de transfert" Foreground="#AAB3C2" />
+          <TextBlock x:Name="SessionStateText" Text="Préparation…" FontSize="22" Foreground="White" />
+          <TextBlock x:Name="PairingUrlText" Text="" Foreground="#65C7FF" TextWrapping="Wrap" />
+          <ProgressBar x:Name="SessionProgress" Minimum="0" Maximum="100" Value="0" Height="6" />
+          <TextBlock x:Name="StatusText" Text="" Foreground="#AAB3C2" />
+        </StackPanel>
+        <Button Grid.Column="1" x:Name="NewSessionButton" Content="Nouveau transfert" Click="NewSessionButton_Click" VerticalAlignment="Center" Padding="18,10" />
+      </Grid>
+    </Border>
+    <TextBlock Grid.Row="2" Text="Fichiers reçus" FontSize="21" FontWeight="SemiBold" Foreground="White" />
+    <ScrollViewer Grid.Row="3">
+      <ItemsControl x:Name="CategoryList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="#191E27" CornerRadius="14" Padding="18" Margin="0,0,0,12">
+              <StackPanel Spacing="10">
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Title}" Foreground="White" FontSize="17" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding Summary}" Foreground="#AAB3C2" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Files}">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <Grid Padding="4"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" Foreground="#E6EAF0" />
+                      <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" Foreground="#AAB3C2" />
+                    </Grid>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</Window>

@@ -1,0 +1,14 @@
+* text=auto
+
+# Scripts Unix : conserver les fins de ligne LF (important pour gradlew sous Linux/CI)
+*.sh text eol=lf
+gradlew text eol=lf
+
+# Scripts Windows
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binaires
+*.jar binary
+*.jks binary
+*.keystore binary
