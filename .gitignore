@@ -8,6 +8,10 @@ obj/
 # Sorties de publication
 dist/
 
+# Artefacts telecharges (APK/EXE)
+artefacts/
+artifacts/
+
 # Android
 android/.gradle/
 android/local.properties
