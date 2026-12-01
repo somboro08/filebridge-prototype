@@ -70,7 +70,7 @@ class MainActivity : Activity() {
         progress.visibility = View.GONE
         status = text("Scannez le QR code affiché sur Windows pour commencer.", 13f, muted); status.setPadding(0, dp(12), 0, 0); content.addView(status)
         content.addView(gap(12)); scroll.addView(content); root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val bottom = LinearLayout(this).apply { setPadding(dp(8), dp(8), dp(8), dp(8); setBackgroundColor(Color.rgb(12, 22, 39)) }
+        val bottom = LinearLayout(this).apply { setPadding(dp(8), dp(8), dp(8), dp(8)); setBackgroundColor(Color.rgb(12, 22, 39)) }
         listOf("↟\nTransférer", "□\nFichiers", "⚙\nParamètres").forEachIndexed { index, label -> bottom.addView(text(label, 12f, if (index == 0) Color.rgb(95, 166, 255) else muted).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, dp(6)) }, LinearLayout.LayoutParams(0, dp(55), 1f)) }; root.addView(bottom); setContentView(root)
         send.setOnClickListener { chooseFile() }
     }
