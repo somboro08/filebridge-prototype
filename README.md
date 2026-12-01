@@ -21,6 +21,10 @@ Le prototype utilise actuellement HTTP sur le réseau local. L’option `usesCle
 
 Selon la configuration Windows, `HttpListener` peut demander une réservation d’URL. Une installation administrateur peut préparer l’accès avec une commande de type `netsh http add urlacl url=http://+:47821/ user=PC\\Utilisateur`, en remplaçant le compte par celui qui lancera l’application. L’installeur final devra automatiser cette étape et la supprimer à la désinstallation.
 
+## Design
+
+Les maquettes de référence et les règles visuelles sont disponibles dans [`design/README.md`](design/README.md). Les fichiers principaux sont [`design/home-windows.png`](design/home-windows.png), [`design/pairing-windows.png`](design/pairing-windows.png), [`design/transfer-windows.png`](design/transfer-windows.png) et [`design/android-transfer.png`](design/android-transfer.png).
+
 ## Compilation
 
 Le projet est configuré pour produire directement :
