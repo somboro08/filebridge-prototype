@@ -10,16 +10,23 @@
       <TextBlock Text="Transférez vos fichiers, simplement et en privé." Foreground="#AAB3C2" FontSize="15" />
     </StackPanel>
     <Border Grid.Row="1" Background="#191E27" CornerRadius="16" Padding="22">
-      <Grid ColumnSpacing="20">
-        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Grid ColumnSpacing="24">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border Width="180" Height="180" Background="White" CornerRadius="12" Padding="10" VerticalAlignment="Center">
+          <Image x:Name="QrCodeImage" Stretch="Uniform" />
+        </Border>
         <StackPanel Spacing="8">
-          <TextBlock Text="Session de transfert" Foreground="#AAB3C2" />
-          <TextBlock x:Name="SessionStateText" Text="Préparation…" FontSize="22" Foreground="White" />
-          <TextBlock x:Name="PairingUrlText" Text="" Foreground="#65C7FF" TextWrapping="Wrap" />
-          <ProgressBar x:Name="SessionProgress" Minimum="0" Maximum="100" Value="0" Height="6" />
-          <TextBlock x:Name="StatusText" Text="" Foreground="#AAB3C2" />
+          <TextBlock Grid.Column="1" Text="Session de transfert" Foreground="#AAB3C2" />
+          <TextBlock Grid.Column="1" x:Name="SessionStateText" Text="Préparation…" FontSize="22" Foreground="White" />
+          <TextBlock Grid.Column="1" Text="Scannez ce QR code avec FileBridge Android." Foreground="#AAB3C2" TextWrapping="Wrap" />
+          <TextBlock Grid.Column="1" x:Name="PairingUrlText" Text="" Foreground="#65C7FF" TextWrapping="Wrap" MaxWidth="520" />
+          <ProgressBar Grid.Column="1" x:Name="SessionProgress" Minimum="0" Maximum="100" Value="0" Height="6" />
+          <TextBlock Grid.Column="1" x:Name="StatusText" Text="" Foreground="#AAB3C2" />
         </StackPanel>
-        <Button Grid.Column="1" x:Name="NewSessionButton" Content="Nouveau transfert" Click="NewSessionButton_Click" VerticalAlignment="Center" Padding="18,10" />
+        <StackPanel Grid.Column="2" Spacing="10" VerticalAlignment="Center">
+          <Button x:Name="NewSessionButton" Content="Nouveau transfert" Click="NewSessionButton_Click" Padding="18,10" />
+          <Button Content="Ouvrir les paramètres Wi‑Fi" Click="WifiSettingsButton_Click" Padding="18,10" />
+        </StackPanel>
       </Grid>
     </Border>
     <TextBlock Grid.Row="2" Text="Fichiers reçus" FontSize="21" FontWeight="SemiBold" Foreground="White" />

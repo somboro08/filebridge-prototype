@@ -25,6 +25,10 @@ Selon la configuration Windows, `HttpListener` peut demander une réservation d�
 
 Les maquettes de référence et les règles visuelles sont disponibles dans [`design/README.md`](design/README.md). Les fichiers principaux sont [`design/home-windows.png`](design/home-windows.png), [`design/pairing-windows.png`](design/pairing-windows.png), [`design/transfer-windows.png`](design/transfer-windows.png) et [`design/android-transfer.png`](design/android-transfer.png).
 
+## Appairage sans saisie manuelle
+
+Windows génère maintenant un QR code contenant l’adresse de session et le token temporaire. Dans Android, le bouton principal **Scanner le QR code du PC** ouvre le scanner Google Code Scanner et renseigne automatiquement la session. L’application Android propose aussi **Découvrir un PC sur le Wi‑Fi** : elle envoie une recherche UDP locale et Windows répond avec l’offre FileBridge. La saisie d’adresse et de token reste uniquement un mode de secours.
+
 ## Compilation
 
 Le projet est configuré pour produire directement :

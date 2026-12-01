@@ -3,8 +3,13 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media.Imaging;
+using QRCoder;
+using Windows.Storage.Streams;
+using Windows.System;
 
 namespace FileBridge.Windows;
 
@@ -16,7 +21,9 @@ public sealed partial class MainWindow : Window
     private readonly string _transferFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FileBridge", "Transfers");
     private readonly ObservableCollection<FileCategory> _categories = new();
     private HttpListener? _listener;
+    private UdpClient? _discoverySocket;
     private string _token = string.Empty;
+    private string _pairingCode = string.Empty;
     private DateTimeOffset _expiresAt;
 
     public MainWindow()
@@ -44,6 +51,9 @@ public sealed partial class MainWindow : Window
         {
             _listener.Start();
             PairingUrlText.Text = $"http://{ip}:{Port}/?token={_token}";
+            _pairingCode = $"filebridge://pair?url={Uri.EscapeDataString(PairingUrlText.Text)}&token={_token}";
+            _ = SetQrCodeAsync(_pairingCode);
+            StartDiscoveryResponder();
             SessionStateText.Text = "Prêt — scannez ou ouvrez cette adresse sur Android";
             SessionProgress.IsIndeterminate = false;
             _ = Task.Run(ListenLoopAsync);
@@ -60,7 +70,47 @@ public sealed partial class MainWindow : Window
         await Task.CompletedTask;
     }
 
-    private void StopSession() { try { _listener?.Stop(); } catch { } _listener = null; _token = string.Empty; }
+    private async Task SetQrCodeAsync(string payload)
+    {
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(payload, QRCodeGenerator.ECCLevel.Q);
+        var png = new PngByteQRCode(data).GetGraphic(8);
+        using var stream = new InMemoryRandomAccessStream();
+        using var writer = new DataWriter(stream.GetOutputStreamAt(0));
+        writer.WriteBytes(png);
+        await writer.StoreAsync();
+        await writer.FlushAsync();
+        stream.Seek(0);
+        var bitmap = new BitmapImage();
+        await bitmap.SetSourceAsync(stream);
+        QrCodeImage.Source = bitmap;
+    }
+
+    private async void WifiSettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        await Launcher.LaunchUriAsync(new Uri("ms-settings:network-wifi"));
+    }
+
+    private void StopSession() { try { _listener?.Stop(); _discoverySocket?.Dispose(); } catch { } _listener = null; _discoverySocket = null; _token = string.Empty; _pairingCode = string.Empty; }
+
+    private void StartDiscoveryResponder()
+    {
+        try
+        {
+            _discoverySocket = new UdpClient(47822) { EnableBroadcast = true };
+            _ = Task.Run(async () =>
+            {
+                while (_discoverySocket is not null)
+                {
+                    var request = await _discoverySocket.ReceiveAsync();
+                    if (Encoding.UTF8.GetString(request.Buffer) != "FILEBRIDGE_DISCOVER") continue;
+                    var response = Encoding.UTF8.GetBytes($"FILEBRIDGE_OFFER|{_pairingCode}");
+                    await _discoverySocket.SendAsync(response, response.Length, request.RemoteEndPoint);
+                }
+            });
+        }
+        catch (SocketException) { StatusText.Text = "QR actif ; découverte réseau indisponible sur ce PC."; }
+    }
 
     private async Task ListenLoopAsync()
     {
