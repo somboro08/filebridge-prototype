@@ -43,6 +43,25 @@ L'application est **non empaquetée** (`WindowsPackageType=None`) et **autonome*
 (`WindowsAppSDKSelfContained=true`), donc elle ne nécessite ni installation MSIX
 ni runtime Windows App SDK séparé.
 
+### Installer l'EXE (portable)
+
+Il n'y a pas de programme d'installation : l'application est portable.
+
+1. Téléchargez l'artefact `FileBridge-windows-x64` depuis GitHub Actions.
+2. Dézippez-le **entièrement** (ne lancez pas l'exe depuis l'intérieur du zip).
+3. Copiez le dossier vers un emplacement permanent, par exemple :
+   `C:\Users\<vous>\AppData\Local\FileBridge`
+4. Lancez `FileBridge.exe`.
+5. Au premier lancement, Windows SmartScreen peut afficher un avertissement :
+   cliquez sur **Informations complémentaires → Exécuter quand même**
+   (l'exe n'est pas signé numériquement).
+
+Le dossier contient l'exe et toutes les DLL nécessaires : ne déplacez pas
+`FileBridge.exe` seul.
+
+Les fichiers reçus sont enregistrés dans :
+`Documents\FileBridge\Transfers`.
+
 ### Port 47821 et droits
 
 `HttpListener` utilise `http://+:47821/`. Selon la configuration de Windows, une
@@ -53,10 +72,18 @@ au port 47821 », exécutez une fois, dans un PowerShell **administrateur** :
 powershell -ExecutionPolicy Bypass -File scripts/add-urlacl.ps1
 ```
 
-Pour retirer la réservation :
+Pour autoriser le téléphone à joindre le PC sur le réseau local, ajoutez aussi
+la règle de pare-feu (PowerShell **administrateur**) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/add-firewall-rule.ps1
+```
+
+Pour retirer la réservation et la règle :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/remove-urlacl.ps1
+powershell -ExecutionPolicy Bypass -File scripts/remove-firewall-rule.ps1
 ```
 
 ---
