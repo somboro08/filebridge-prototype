@@ -16,6 +16,8 @@
     <!-- Application non empaquetee : produit un .exe autonome, sans MSIX. -->
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Requis par Windows App SDK 1.6 pour la generation PRI avec dotnet build/publish. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>false</PublishSingleFile>
     <PublishTrimmed>false</PublishTrimmed>

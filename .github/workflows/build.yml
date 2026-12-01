@@ -22,16 +22,6 @@ jobs:
       - name: Restore
         run: dotnet restore windows/FileBridge.Windows/FileBridge.Windows.csproj -r win-x64
 
-      - name: Diagnose PRI task availability
-        shell: pwsh
-        run: |
-          Write-Output "SDK: $(dotnet --version)"
-          foreach ($root in @("C:\Program Files\dotnet\sdk", "C:\Program Files\Microsoft Visual Studio")) {
-            Get-ChildItem $root -Recurse -Filter "Microsoft.Build.Packaging.Pri.Tasks.dll" -ErrorAction SilentlyContinue |
-              Select-Object -First 5 |
-              ForEach-Object { Write-Output "::warning::PRI task found: $($_.FullName)" }
-          }
-
       - name: Publish self-contained EXE
         shell: pwsh
         run: |
