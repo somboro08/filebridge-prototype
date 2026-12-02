@@ -3,6 +3,19 @@
 Objectif : passer du prototype à une vraie application locale rapide, fiable et
 agréable, entre Windows et Android, sans cloud.
 
+## Statut (02/12/2026)
+
+- [x] **Phase 0** — correctifs critiques : fuite du token dans la découverte
+  supprimée, token uniquement en en-tête/QR, nettoyage `.part`.
+- [x] **Phase 1** — moteur de transfert : Kestrel, morceaux de 1 Mo, reprise par
+  offset, SHA-256, boîte d'envoi PC → téléphone, protocole v2.
+- [~] **Phase 2** — UX : glisser-déposer et historique côté Windows, historique
+  local et partage système côté Android. Reste : notifications, thème clair,
+  aperçus d'images.
+- [ ] **Phase 3** — HTTPS local avec certificat épinglé, appairage avec
+  confirmation Windows.
+- [ ] **Phase 4** — installateur Windows, signature, mise à jour automatique.
+
 ---
 
 ## 1. Audit rapide de l'existant

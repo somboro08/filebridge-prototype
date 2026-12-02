@@ -75,6 +75,17 @@ public sealed class TransferStore
         }
     }
 
+    public IReadOnlyList<FileEntry> ListHistory()
+    {
+        lock (_sync)
+        {
+            return _history
+                .OrderByDescending(h => h.CreatedAt)
+                .Take(50)
+                .ToList();
+        }
+    }
+
     public IReadOnlyList<UploadProgress> ListActiveUploads()
     {
         lock (_sync)

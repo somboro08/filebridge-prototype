@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.view.Gravity
@@ -49,15 +50,58 @@ class MainActivity : Activity() {
     private lateinit var send: Button
     private lateinit var deviceLabel: TextView
     private lateinit var outboxContainer: LinearLayout
+    private lateinit var historyContainer: LinearLayout
 
     @Volatile private var apiBase: String = ""
     @Volatile private var apiToken: String = ""
     @Volatile private var connected: Boolean = false
+    private var pendingShare: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = navy
         buildUi()
+        handleShareIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleShareIntent(intent)
+    }
+
+    private fun handleShareIntent(intent: Intent?) {
+        if (intent == null) return
+
+        when (intent.action) {
+            Intent.ACTION_SEND -> {
+                val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+                }
+                if (uri != null) queueShare(uri)
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                val uris = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                }
+                uris?.firstOrNull()?.let { queueShare(it) }
+            }
+        }
+    }
+
+    private fun queueShare(uri: Uri) {
+        if (connected && apiBase.isNotBlank()) {
+            upload(uri)
+        } else {
+            pendingShare = uri
+            status.text = "Fichier partagé. Associez un PC pour l'envoyer."
+        }
     }
 
     // ---------------------------------------------------------------- UI
@@ -192,6 +236,15 @@ class MainActivity : Activity() {
         content.addView(outbox)
         content.addView(gap(16))
 
+        // Historique local
+        val history = card()
+        history.addView(text("Historique récent", 18f, Color.WHITE, true))
+        history.addView(gap(8))
+        historyContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        history.addView(historyContainer)
+        content.addView(history)
+        content.addView(gap(16))
+
         // Appairage
         val pairing = card()
         pairing.addView(text("Associer un PC", 18f, Color.WHITE, true))
@@ -252,6 +305,7 @@ class MainActivity : Activity() {
             if (connected) loadOutbox() else status.text = "Associez d'abord un PC."
         }
         send.setOnClickListener { chooseFile() }
+        renderHistory()
     }
 
     // ------------------------------------------------------------ Appairage
@@ -350,6 +404,10 @@ class MainActivity : Activity() {
                             connected = true
                             send.isEnabled = true
                             status.text = "Connecté à $name."
+
+                            val shared = pendingShare
+                            pendingShare = null
+                            if (shared != null) upload(shared)
                         }
                         loadOutbox()
                     }
@@ -471,6 +529,7 @@ class MainActivity : Activity() {
                     progressLabel.text = "Vérifié SHA-256"
                     status.text = "Transfert terminé : $name"
                     send.isEnabled = true
+                    appendHistory(name, size, "up")
                 }
             } catch (e: Exception) {
                 ui {
@@ -674,6 +733,7 @@ class MainActivity : Activity() {
                         progress.visibility = View.GONE
                         progressLabel.text = ""
                         status.text = "Reçu : ${target.name}\n${target.parent}"
+                        appendHistory(target.name, done, "down")
                     }
                 }
             } catch (e: Exception) {
@@ -684,6 +744,60 @@ class MainActivity : Activity() {
                 }
             }
         }.start()
+    }
+
+    // ------------------------------------------------------------ Historique
+
+    private fun appendHistory(name: String, size: Long, direction: String) {
+        val prefs = getSharedPreferences("filebridge", MODE_PRIVATE)
+        val current = try {
+            JSONArray(prefs.getString("history", "[]"))
+        } catch (_: Exception) {
+            JSONArray()
+        }
+
+        val next = JSONArray()
+        next.put(
+            JSONObject()
+                .put("name", name)
+                .put("size", size)
+                .put("time", System.currentTimeMillis())
+                .put("direction", direction)
+        )
+        for (i in 0 until minOf(current.length(), 19)) next.put(current.get(i))
+
+        prefs.edit().putString("history", next.toString()).apply()
+        renderHistory()
+    }
+
+    private fun renderHistory() {
+        historyContainer.removeAllViews()
+        val prefs = getSharedPreferences("filebridge", MODE_PRIVATE)
+        val items = try {
+            JSONArray(prefs.getString("history", "[]"))
+        } catch (_: Exception) {
+            JSONArray()
+        }
+
+        if (items.length() == 0) {
+            historyContainer.addView(text("Aucun transfert terminé.", 13f, muted))
+            return
+        }
+
+        for (i in 0 until items.length()) {
+            val item = items.optJSONObject(i) ?: continue
+            val name = item.optString("name")
+            val size = item.optLong("size", 0L)
+            val direction = if (item.optString("direction") == "down") "↓ Reçu" else "↑ Envoyé"
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(5), 0, dp(5))
+            }
+            row.addView(text(name, 14f, Color.WHITE, true))
+            row.addView(text("$direction · ${formatSize(size)}", 12f, muted))
+            historyContainer.addView(row)
+        }
     }
 
     // -------------------------------------------------------------- Outils

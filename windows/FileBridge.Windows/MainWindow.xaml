@@ -115,12 +115,13 @@
 
             <Grid ColumnSpacing="18">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <Border Background="#0C1629" CornerRadius="12" Padding="16">
+              <Border Background="#0C1629" CornerRadius="12" Padding="16" AllowDrop="True" DragOver="Outbox_DragOver" Drop="Outbox_Drop">
                 <StackPanel Spacing="8">
                   <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBlock Text="À envoyer au téléphone" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <Button Grid.Column="1" Content="＋ Ajouter" Click="SendFilesButton_Click" Padding="12,6" Background="#1976FF" Foreground="White" BorderThickness="0" CornerRadius="8" />
                   </Grid>
+                  <TextBlock Text="Glissez-déposez des fichiers ici ou cliquez sur Ajouter." Foreground="#697D9A" FontSize="11" TextWrapping="Wrap" />
                   <ItemsControl x:Name="OutboxList">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
@@ -146,6 +147,29 @@
                 </StackPanel>
               </Border>
             </Grid>
+
+            <Border Background="#0C1629" CornerRadius="12" Padding="16">
+              <StackPanel Spacing="8">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="Historique récent" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="Ouvrir le dossier" Click="OpenFolderButton_Click" Padding="12,6" Background="Transparent" Foreground="#85B9FF" BorderThickness="0" CornerRadius="8" />
+                </Grid>
+                <ItemsControl x:Name="HistoryList">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Grid Padding="2,5">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Name}" Foreground="#DCE5F0" TextTrimming="CharacterEllipsis" MaxWidth="420" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" Foreground="#8497B1" FontSize="11" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Text="{Binding DateLabel}" Foreground="#697D9A" FontSize="11" Margin="12,0,0,0" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="HistoryEmptyText" Text="Aucun transfert terminé pour le moment." Foreground="#7F91AC" FontSize="12" />
+              </StackPanel>
+            </Border>
           </StackPanel>
         </Border>
       </Grid>

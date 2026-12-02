@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -8,6 +9,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
 using QRCoder;
 using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.Storage.Streams;
 using Windows.System;
@@ -23,6 +25,7 @@ public sealed partial class MainWindow : Window
     private readonly TransferStore _store;
     private readonly ObservableCollection<FileCategory> _categories = new();
     private readonly ObservableCollection<OutboxItem> _outbox = new();
+    private readonly ObservableCollection<HistoryItem> _history = new();
 
     private TransferServer? _server;
     private UdpClient? _discoverySocket;
@@ -42,6 +45,7 @@ public sealed partial class MainWindow : Window
 
         CategoryList.ItemsSource = _categories;
         OutboxList.ItemsSource = _outbox;
+        HistoryList.ItemsSource = _history;
 
         Activated += async (_, _) => await StartSessionAsync();
         Closed += OnClosed;
@@ -180,6 +184,7 @@ public sealed partial class MainWindow : Window
         {
             RefreshCategories();
             RefreshOutbox();
+            RefreshHistory();
             UpdateTransferStatus();
         }
         catch
@@ -215,6 +220,20 @@ public sealed partial class MainWindow : Window
             _outbox.Add(new OutboxItem(entry.Id, entry.Name, FormatSize(entry.Size)));
 
         OutboxEmptyText.Visibility = _outbox.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void RefreshHistory()
+    {
+        _history.Clear();
+        foreach (var entry in _store.ListHistory())
+        {
+            _history.Add(new HistoryItem(
+                entry.Name,
+                FormatSize(entry.Size),
+                entry.CreatedAt.ToLocalTime().ToString("dd/MM HH:mm")));
+        }
+
+        HistoryEmptyText.Visibility = _history.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateTransferStatus()
@@ -297,6 +316,54 @@ public sealed partial class MainWindow : Window
         {
             _store.RemoveFromOutbox(id);
             RefreshOutbox();
+        }
+    }
+
+    private void Outbox_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        e.AcceptedOperation = DataPackageOperation.Copy;
+        e.DragUIOverride.Caption = "Ajouter à la file d'envoi";
+        e.DragUIOverride.IsCaptionVisible = true;
+    }
+
+    private async void Outbox_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+
+        var items = await e.DataView.GetStorageItemsAsync();
+        var added = 0;
+        foreach (var item in items)
+        {
+            if (item is not StorageFile file) continue;
+            try
+            {
+                _store.AddToOutbox(file.Path);
+                added++;
+            }
+            catch
+            {
+                // Dossier ou fichier non lisible : ignore.
+            }
+        }
+
+        RefreshOutbox();
+        StatusText.Text = $"{added} fichier(s) ajouté(s) à la file d'envoi.";
+    }
+
+    private void OpenFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = _store.Inbox,
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Impossible d'ouvrir le dossier : {ex.Message}";
         }
     }
 
@@ -389,4 +456,6 @@ public sealed partial class MainWindow : Window
     }
 
     private sealed record OutboxItem(string Id, string Name, string SizeLabel);
+
+    private sealed record HistoryItem(string Name, string SizeLabel, string DateLabel);
 }

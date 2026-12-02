@@ -4,7 +4,7 @@ Prototype de transfert de fichiers sans câble entre Windows et Android.
 
 ## Expérience
 
-L’interface Windows est organisée en catégories — Images, Vidéos, Audio, Documents, Archives et Autres — avec nombre de fichiers, taille totale, état de session, transferts en cours et boîte d’envoi PC → téléphone. Android affiche l’appareil connecté, la progression réelle (débit et temps restant), la liste des fichiers proposés par le PC et les erreurs de connexion.
+L’interface Windows est organisée en catégories — Images, Vidéos, Audio, Documents, Archives et Autres — avec nombre de fichiers, taille totale, état de session, transferts en cours, boîte d’envoi PC → téléphone, glisser-déposer et historique récent. Android affiche l’appareil connecté, la progression réelle (débit et temps restant), la liste des fichiers proposés par le PC, un historique local et accepte le partage système (`Partager → FileBridge`).
 
 ## Réseau et sécurité
 
