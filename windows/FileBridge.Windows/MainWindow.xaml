@@ -106,11 +106,47 @@
         </ItemsControl>
 
         <Border Grid.Row="5" Background="#142644" CornerRadius="18" Padding="22" Visibility="Visible">
-          <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <Border Width="180" Height="180" Background="White" CornerRadius="12" Padding="10"><Image x:Name="QrCodeImage" Stretch="Uniform" /></Border>
-            <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center"><TextBlock Text="Connecter un téléphone" Foreground="White" FontSize="21" FontWeight="SemiBold" /><TextBlock Text="Scannez ce QR code avec FileBridge Android." Foreground="#AAB8CC" /><TextBlock x:Name="SessionStateText" Text="Préparation…" Foreground="#DCE5F0" FontSize="15" /><TextBlock x:Name="PairingUrlText" Text="" Foreground="#65C7FF" TextWrapping="Wrap" MaxWidth="560" /><ProgressBar x:Name="SessionProgress" Minimum="0" Maximum="100" Value="0" Height="6" /><TextBlock x:Name="StatusText" Text="" Foreground="#AAB8CC" /></StackPanel>
-            <StackPanel Grid.Column="2" Spacing="10" VerticalAlignment="Center"><Button Content="Nouveau transfert" Click="NewSessionButton_Click" Padding="16,10" Background="#1976FF" Foreground="White" BorderThickness="0" /><Button Content="Paramètres Wi‑Fi" Click="WifiSettingsButton_Click" Padding="16,10" /></StackPanel>
-          </Grid>
+          <StackPanel Spacing="20">
+            <Grid ColumnSpacing="24"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Border Width="180" Height="180" Background="White" CornerRadius="12" Padding="10"><Image x:Name="QrCodeImage" Stretch="Uniform" /></Border>
+              <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center"><TextBlock Text="Connecter un téléphone" Foreground="White" FontSize="21" FontWeight="SemiBold" /><TextBlock Text="Scannez ce QR code avec FileBridge Android." Foreground="#AAB8CC" /><TextBlock x:Name="SessionStateText" Text="Préparation…" Foreground="#DCE5F0" FontSize="15" /><TextBlock x:Name="PairingUrlText" Text="" Foreground="#65C7FF" TextWrapping="Wrap" MaxWidth="560" /><ProgressBar x:Name="SessionProgress" Minimum="0" Maximum="100" Value="0" Height="6" /><TextBlock x:Name="StatusText" Text="" Foreground="#AAB8CC" TextWrapping="Wrap" /></StackPanel>
+              <StackPanel Grid.Column="2" Spacing="10" VerticalAlignment="Center"><Button Content="Nouveau transfert" Click="NewSessionButton_Click" Padding="16,10" Background="#1976FF" Foreground="White" BorderThickness="0" /><Button Content="Copier l'adresse" Click="CopyUrlButton_Click" Padding="16,10" /><Button Content="Paramètres Wi‑Fi" Click="WifiSettingsButton_Click" Padding="16,10" /></StackPanel>
+            </Grid>
+
+            <Grid ColumnSpacing="18">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Border Background="#0C1629" CornerRadius="12" Padding="16">
+                <StackPanel Spacing="8">
+                  <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="À envoyer au téléphone" Foreground="White" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="＋ Ajouter" Click="SendFilesButton_Click" Padding="12,6" Background="#1976FF" Foreground="White" BorderThickness="0" CornerRadius="8" />
+                  </Grid>
+                  <ItemsControl x:Name="OutboxList">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Padding="2,6">
+                          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" Foreground="#DCE5F0" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                            <TextBlock Text="{Binding SizeLabel}" Foreground="#8497B1" FontSize="11" />
+                          </StackPanel>
+                          <Button Grid.Column="1" Content="✕" Tag="{Binding Id}" Click="RemoveOutboxButton_Click" Padding="8,4" Background="Transparent" Foreground="#AEBBD0" BorderThickness="0" VerticalAlignment="Center" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock x:Name="OutboxEmptyText" Text="Aucun fichier en attente." Foreground="#7F91AC" FontSize="12" />
+                </StackPanel>
+              </Border>
+              <Border Grid.Column="1" Background="#0C1629" CornerRadius="12" Padding="16">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Transferts en cours" Foreground="White" FontSize="15" FontWeight="SemiBold" />
+                  <TextBlock x:Name="TransferStatusText" Text="Aucun transfert en cours." Foreground="#AAB8CC" TextWrapping="Wrap" />
+                  <TextBlock Text="Les fichiers reçus sont enregistrés dans Documents\FileBridge\Transfers." Foreground="#697D9A" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </StackPanel>
         </Border>
       </Grid>
     </ScrollViewer>

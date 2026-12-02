@@ -8,9 +8,16 @@ plugins {
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
+        // removePrefix("\uFEFF") : tolere un fichier enregistre avec un BOM UTF-8.
+        val text = keystorePropertiesFile.readText(Charsets.UTF_8).removePrefix("\uFEFF")
+        text.reader().use { load(it) }
     }
 }
+
+val keystoreFile = keystoreProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { rootProject.file(it) }
+val hasReleaseSigning = keystorePropertiesFile.exists() && keystoreFile?.exists() == true
 
 android {
     namespace = "com.filebridge.android"
@@ -20,14 +27,14 @@ android {
         applicationId = "com.filebridge.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (hasReleaseSigning) {
             create("release") {
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storeFile = keystoreFile
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -38,7 +45,7 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            if (keystorePropertiesFile.exists()) {
+            if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
             proguardFiles(

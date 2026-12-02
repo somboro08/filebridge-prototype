@@ -62,27 +62,21 @@ Le dossier contient l'exe et toutes les DLL nécessaires : ne déplacez pas
 Les fichiers reçus sont enregistrés dans :
 `Documents\FileBridge\Transfers`.
 
-### Port 47821 et droits
+### Port 47821 et pare-feu
 
-`HttpListener` utilise `http://+:47821/`. Selon la configuration de Windows, une
-réservation d'URL peut être nécessaire. Si l'application affiche « Accès refusé
-au port 47821 », exécutez une fois, dans un PowerShell **administrateur** :
+Le serveur utilise **Kestrel** (`http://0.0.0.0:47821`) : aucune réservation
+d'URL ni droit administrateur n'est nécessaire au lancement.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/add-urlacl.ps1
-```
-
-Pour autoriser le téléphone à joindre le PC sur le réseau local, ajoutez aussi
-la règle de pare-feu (PowerShell **administrateur**) :
+Pour autoriser le téléphone à joindre le PC sur le réseau local, ajoutez la
+règle de pare-feu (PowerShell **administrateur**) :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/add-firewall-rule.ps1
 ```
 
-Pour retirer la réservation et la règle :
+Pour retirer la règle :
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/remove-urlacl.ps1
 powershell -ExecutionPolicy Bypass -File scripts/remove-firewall-rule.ps1
 ```
 
